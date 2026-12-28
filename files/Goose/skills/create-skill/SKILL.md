@@ -1,17 +1,17 @@
 ---
 name: create-skill
-description: Создать новый скилл Goose, который потом можно вызвать через меню «/».
+description: Create a new Goose skill that can be invoked from the "/" menu.
 ---
 
 # create-skill
 
-1. Придумай короткое имя латиницей, например my-skill.
-2. Создай папку %USERPROFILE%\.agents\skills\<имя>\
-3. Запиши туда SKILL.md. В начале файл должен содержать YAML:
+1. Choose a short ASCII name, for example my-skill.
+2. Create the folder %USERPROFILE%\.agents\skills\<name>.
+3. Add SKILL.md. At the start of the file, include YAML:
    ---
-   name: <имя>
-   description: когда применять этот скилл
+   name: <name>
+   description: when to use this skill
    ---
-   Дальше — короткие шаги.
-4. Проверь: goose skills list
-5. Скажи пользователю, что скилл вызывается как /<имя>. Если его нет в меню «/», нужен перезапуск Goose или новый чат.
+   Then add short, actionable steps.
+4. Run: goose skills list
+5. Tell the user it can be invoked as /<name>. If it is missing from the "/" menu, restart Goose or open a new chat.

@@ -1,19 +1,19 @@
 ---
 name: handoff
-description: Записать или обновить AGENTS.md в папке текущего проекта, чтобы следующий чат подхватил контекст без перечитывания истории.
+description: Write or update AGENTS.md in the current project so the next chat can continue without rereading history.
 ---
 
 # /handoff
 
-Обнови компактный файл AGENTS.md в папке текущего проекта. Если проект лежит в C:\AI\goose-workspace\<проект>\, пиши туда. Если рабочей папки проекта нет, пиши в C:\AI\goose-workspace\AGENTS.md.
+Update the compact AGENTS.md file in the current project folder. If the project is under C:\AI\goose-workspace\<project>, write it there. If no project working directory exists, write C:\AI\goose-workspace\AGENTS.md.
 
-Сделай 15–30 строк на русском:
-- цель
-- что уже сделано
-- ключевые файлы и пути
-- что сломано или осталось
-- следующий шаг
+Write 15–30 lines in English:
+- goal
+- work completed
+- key files and paths
+- failures or remaining work
+- next step
 
-Не удаляй другие файлы. Если AGENTS.md уже есть, сначала прочитай его и обнови, а не затирай полезный контекст без нужды.
+Do not delete other files. If AGENTS.md already exists, read it and update it instead of overwriting useful context unnecessarily.
 
-В конце коротко скажи, куда записан файл, и что можно нажать «Выгрузить LLM» вверху справа в Goose, чтобы освободить RAM/VRAM. Goose при этом не закрывается.
+Briefly report the file location and mention the "Unload LLM" button in the upper-right corner of Goose to free RAM/VRAM. Goose remains open.

@@ -1,14 +1,14 @@
 ---
 name: voice
-description: Голосовой ход с Goose. Слушает микрофон через goose-voice listen и отвечает вслух через speak. Повторяет, пока пользователь продолжает говорить.
+description: Voice conversation with Goose. Uses goose-voice to listen and speak, and continues while the user keeps speaking.
 ---
 
 # /voice
 
-Локальный голосовой разговор через расширение Local Voice & Phone (goose-voice). Для разговора голосом прямо в окне чата есть кнопка Live Voice: в этой сборке она работает локально, через Whisper и Piper.
+Use local voice conversation through the Local Voice & Phone (goose-voice) extension. Use the Live Voice button in the chat window for direct voice chat. This build operates locally through Whisper and Piper.
 
-1. Вызови listen (language ru, duration_sec около 6).
-2. Если распознан текст — выполни просьбу обычными инструментами.
-3. Коротко ответь в чат и озвучь тот же ответ через speak.
-4. Снова вызови listen. Если снова есть речь — продолжай цикл. Если тишина или пользователь просит остановиться — закончи и напиши, что голосовой режим остановлен.
-5. phone_call не вызывай, пока пользователь явно не попросит позвонить.
+1. Call listen (language en, duration_sec approximately 6).
+2. If speech is recognized, complete the request using the normal tools.
+3. Reply briefly in chat and speak the same response through speak.
+4. Call listen again. Continue while speech is detected. If silent or the user asks to stop, end and report that voice mode is stopped.
+5. Do not call phone_call unless the user explicitly asks to make a call.

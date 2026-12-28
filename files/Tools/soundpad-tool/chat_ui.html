@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Голосовой чат</title>
+<title>Voice Chat</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -49,8 +49,8 @@
 </head>
 <body>
 <header>
-  <h1>Голосовой чат</h1>
-  <span id="pill" class="pill off">Остановлено</span>
+  <h1>Voice Chat</h1>
+  <span id="pill" class="pill off">Stopped</span>
   <span class="chip" id="stt">STT —</span>
   <span class="chip" id="llm">LLM —</span>
   <span class="chip" id="tts">TTS —</span>
@@ -117,7 +117,7 @@
     <div class="note">Облачные API идут через системный прокси Windows, локальная модель — напрямую.</div>
   </div>
 </details>
-<main id="chat"><div class="empty">Пока пусто. Скажите что-нибудь или напишите сообщение.</div></main>
+<main id="chat"><div class="empty">Nothing here yet. Say something or type a message.</div></main>
 <footer>
   <textarea id="text" placeholder="Идея или контекст для бота (Enter — подкинуть идею, Shift+Enter — новая строка)..." autocomplete="off"></textarea>
   <button id="hint" class="amber" title="Добавить идею/контекст без озвучки — бот учтёт её в следующем ответе">Подкинуть идею</button>

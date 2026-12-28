@@ -1,6 +1,6 @@
 ---
 name: playwright-cli
-description: "Управление браузером через playwright-cli: открыть страницу, кликать, заполнять формы, делать скриншоты и работать с тестами Playwright."
+description: "Control the browser with playwright-cli: open pages, click, fill forms, take screenshots, and run Playwright tests."
 allowed-tools: Bash(playwright-cli:*) Bash(npx playwright:*) Bash(npx --no-install playwright:*)
 ---
 

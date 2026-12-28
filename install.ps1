@@ -1,12 +1,12 @@
 ﻿<#
 .SYNOPSIS
-  Модульный установщик локального ИИ в C:\AI (Windows 11): Goose Desktop 1.64.0, llama-swap и дополнительные модули.
+  Modular installer for the local AI stack in C:\AI (Windows 11): Goose Desktop 1.64.0, llama-swap, and optional modules.
 
 .DESCRIPTION
-  Всегда ставит базу: структуру папок C:\AI, llama-swap, Basalt, llama.cpp (llama-server),
-  Goose Desktop 1.64.0 с патчем Live Voice, голосовой мост goose-voice, скиллы, aria2
-  и файлы Start-AI.bat / Stop-AI.bat / Refresh-Models.bat. Docker и Open WebUI не нужны.
-  Дополнительно можно выбрать модули:
+  Always installs the base stack: C:\AI folders, llama-swap, Basalt, llama.cpp (llama-server),
+  Goose Desktop 1.64.0 with the Live Voice patch, the goose-voice bridge, skills, aria2,
+  and Start-AI.bat / Stop-AI.bat / Refresh-Models.bat. Docker and Open WebUI are not required.
+  Optional modules:
     4. ComfyUI + Flux.1 Schnell            - генерация картинок (~20-25 ГБ, рекомендуется 16 ГБ VRAM)
     5. КОМПАС-3D (kompas-mcp, порт 8088)   - экспериментально, выключен по умолчанию, нужен установленный КОМПАС-3D
     6. Гибрид: облако + локальная модель    - старый Pipe, оставлен в репозитории, выключен по умолчанию

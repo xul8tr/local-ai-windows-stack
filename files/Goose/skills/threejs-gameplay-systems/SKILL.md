@@ -1,6 +1,6 @@
 ---
 name: threejs-gameplay-systems
-description: "Сборка и доработка игровых систем на Three.js: каркас проекта, игровой цикл, уровни, персонажи, управление, камера, столкновения и физика, счёт, цели и ощущение от управления."
+description: "Build and refine Three.js game systems: project structure, game loop, levels, characters, input, camera, collisions, physics, scoring, goals, and game feel."
 ---
 
 # Three.js Gameplay Systems

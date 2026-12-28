@@ -112,14 +112,14 @@
 <body>
 <header>
   <div class="brand">
-    <h1 id="titleName">Джарвис — Голосовое управление ПК</h1>
-    <span id="statePill" class="pill state-idle"><span class="dot"></span><span id="stateText">Загрузка...</span></span>
+    <h1 id="titleName">Jarvis — PC Voice Control</h1>
+    <span id="statePill" class="pill state-idle"><span class="dot"></span><span id="stateText">Loading...</span></span>
   </div>
   <div class="controls">
-    <button id="btnListen" class="primary" onclick="toggleListen()">Старт микрофона</button>
-    <button onclick="armNow()">Слушать команду</button>
-    <button id="btnMute" onclick="toggleTts()">Озвучка: ВКЛ</button>
-    <button onclick="stopTts()">Стоп голос</button>
+    <button id="btnListen" class="primary" onclick="toggleListen()">Start microphone</button>
+    <button onclick="armNow()">Listen for command</button>
+    <button id="btnMute" onclick="toggleTts()">Speech: ON</button>
+    <button onclick="stopTts()">Stop speech</button>
   </div>
 </header>
 
@@ -217,11 +217,11 @@ let currentTts = true;
 let lastLogLen = -1;
 
 const STATE_LABELS = {
-  idle: 'Микрофон выкл',
-  listening: 'Слушаю кодовое слово',
-  armed: 'Слушаю команду!',
-  thinking: 'Думаю / выполняю...',
-  confirming: 'Жду подтверждения'
+  idle: 'Microphone off',
+  listening: 'Listening for wake word',
+  armed: 'Listening for command!',
+  thinking: 'Thinking / executing...',
+  confirming: 'Awaiting confirmation'
 };
 
 function esc(s) {

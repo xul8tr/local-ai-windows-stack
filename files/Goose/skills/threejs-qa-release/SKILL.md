@@ -1,6 +1,6 @@
 ---
 name: threejs-qa-release
-description: "Проверка и выпуск браузерных игр на Three.js: тестовое прохождение, бот-тесты, мобильные экраны, production-сборка, скриншоты, визуальная регрессия и отчёт о рисках перед выпуском."
+description: "Test and release Three.js browser games: playtests, bot tests, mobile layouts, production builds, screenshots, visual regression, and pre-release risk reports."
 ---
 
 # Three.js QA Release

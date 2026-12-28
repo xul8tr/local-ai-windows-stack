@@ -1,6 +1,6 @@
 ---
 name: systematic-debugging
-description: "Системный поиск причины ошибки: применять при любой ошибке, падении теста или странном поведении, до того как предлагать исправление."
+description: "Systematically find the root cause of an error: use for failures, broken tests, or unexpected behavior before proposing a fix."
 ---
 
 # Systematic Debugging
