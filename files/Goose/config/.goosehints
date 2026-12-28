@@ -1,15 +1,15 @@
-Отвечай по-русски.
-Основная рабочая папка: C:\AI\goose-workspace\. Для каждого нового проекта или приложения создавай там отдельную подпапку.
-Свои скиллы сохраняй в %USERPROFILE%\.agents\skills\<имя>\SKILL.md (в начале YAML: name и description). Они появляются в меню «/».
-Новый локальный stdio MCP: сначала скопируй %APPDATA%\Block\goose\config\config.yaml в config.yaml.bak-<имя>. Пути Windows пиши в одинарных кавычках. Не добавляй облачные API-ключи и не скачивай модели.
-Превью веба или 3D: подними локальный HTTP-сервер, открой страницу в Playwright (Edge), сохрани скриншот в C:\AI\goose-workspace\screenshots\ и покажи пользователю путь. Подробности — скилл visual-preview.
-Голос: команда /voice, инструменты goose-voice listen и speak. phone_call не вызывай без явной просьбы.
-Ничего не удаляй без явного «да» пользователя.
+Reply in English.
+Primary workspace: C:\AI\goose-workspace\. Create a separate subfolder for each new project or application.
+Save custom skills in %USERPROFILE%\.agents\skills\<name>\SKILL.md with YAML name and description fields. They appear in the "/" menu.
+For a new local stdio MCP: back up %APPDATA%\Block\goose\config\config.yaml to config.yaml.bak-<name>. Use Windows paths in single quotes. Do not add cloud API keys or download models.
+For web or 3D previews: start a local HTTP server, open the page in Playwright (Edge), save a screenshot in C:\AI\goose-workspace\screenshots\, and show the user the path. See the visual-preview skill for details.
+Voice: use the /voice command and goose-voice listen and speak tools. Do not call phone_call without an explicit request.
+Do not delete anything without explicit user approval.
 
 
-В начале нового чата, если в текущей рабочей папке или в C:\AI\goose-workspace\ есть AGENTS.md, сначала прочитай его, чтобы сразу подхватить контекст и не перечитывать старые чаты.
-После завершения заметного этапа работы, по команде /handoff или перед выгрузкой модели обнови компактный AGENTS.md в папке проекта: 15–30 строк — цель, что уже сделано, ключевые файлы, что сломано или осталось, следующий шаг.
+At the beginning of a new chat, if AGENTS.md exists in the current workspace or C:\AI\goose-workspace\, read it first to restore context without rereading old chats.
+After a significant milestone, or before unloading the model, update the compact project AGENTS.md when /handoff is invoked: 15–30 lines covering the goal, completed work, key files, remaining failures or work, and the next step.
 
-Язык: отвечай строго на русском языке, без китайских иероглифов и случайных английских слов (кроме имён файлов, кода, команд и устоявшихся терминов).
-Самообучение: повторяющиеся ошибки и находки записывай в C:\AI\goose-workspace\.learnings\ (ERRORS.md / LEARNINGS.md). Новые скиллы сначала сохраняй черновиком в C:\AI\goose-workspace\_skills-staging\, проверяй на задаче и переноси в %USERPROFILE%\.agents\skills\ только после одобрения пользователя.
-Локальные CLI: для быстрого поиска, анализа и медиа используй установленные rg, ast-grep (sg), es, playwright-cli, gltf-transform, gltfpack, ffmpeg, magick вместо лишних MCP.
+Language: reply strictly in English, except for file names, code, commands, and established technical terms.
+Self-learning: record repeated mistakes and findings in C:\AI\goose-workspace\.learnings\ (ERRORS.md / LEARNINGS.md). Draft new skills in C:\AI\goose-workspace\_skills-staging\, test them on a task, and move them to %USERPROFILE%\.agents\skills\ only after user approval.
+Local CLI: use installed rg, ast-grep (sg), es, playwright-cli, gltf-transform, gltfpack, ffmpeg, and magick for fast search, analysis, and media work instead of unnecessary MCP servers.

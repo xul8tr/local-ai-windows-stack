@@ -1,6 +1,6 @@
 ---
 name: verification-before-completion
-description: "Проверка перед завершением: прежде чем сказать, что работа сделана или ошибка исправлена, запустить проверку и посмотреть результат."
+description: "Verify before completion: run checks and inspect the result before stating that work is done or a bug is fixed."
 ---
 
 # Verification Before Completion

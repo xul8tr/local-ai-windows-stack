@@ -11,7 +11,7 @@ BASE_DIR = Path(__file__).resolve().parent
 CONFIG_PATH = BASE_DIR / "config.json"
 
 DEFAULT_CONFIG: dict[str, Any] = {
-    "assistant_name": "Джарвис",
+    "assistant_name": "Jarvis",
     "wake_words": ["джарвис", "компьютер"],
     "hotkey": "ctrl+alt+space",
     "voice": "eugene",

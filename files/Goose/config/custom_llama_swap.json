@@ -1,8 +1,8 @@
 {
   "name": "custom_llama_swap",
   "engine": "openai",
-  "display_name": "llama-swap (локально)",
-  "description": "Локальный llama-swap на 127.0.0.1:8085: модели Basalt (.basalt) и llama-server (.gguf).",
+  "display_name": "llama-swap (local)",
+  "description": "Local llama-swap at 127.0.0.1:8085 for Basalt (.basalt) and llama-server (.gguf) models.",
   "api_key_env": "CUSTOM_LLAMA_SWAP_API_KEY",
   "base_url": "http://127.0.0.1:8085/v1/chat/completions",
   "models": [

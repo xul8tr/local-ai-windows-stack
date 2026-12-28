@@ -1,390 +1,127 @@
-# Локальный ИИ на Windows
+# Local AI on Windows
 
-Сборка для Windows, которая ставит в папку `C:\AI` локального ИИ-агента на базе нативного приложения **Goose Desktop 1.64.0** и диспетчер `llama-swap` с двумя движками, Basalt (модели `.basalt`) и `llama-server` из llama.cpp (модели `.gguf`). Goose обращается напрямую к `llama-swap` на `http://127.0.0.1:8085`, а `llama-swap` сам запускает нужную модель и выгружает предыдущую из видеопамяти. Docker, WSL 2 и браузерный интерфейс для этого больше не нужны.
+This repository provides a native Windows local-AI stack in `C:\AI`. It includes Goose Desktop 1.64.0, `llama-swap`, Basalt for `.basalt` models, `llama-server` for `.gguf` models, local voice, and optional tools.
 
-Сейчас в репозитории сборка интерфейса Goose **Local Pack v3**. В ней есть плавающая панель Live Voice с выбором голоса (распознавание Whisper, озвучка Piper и голоса Windows), индикатор статуса модели с занятой видеопамятью и оперативной памятью, встроенная панель `llama-swap`, кнопка «Перенос» и переключатель лимита контекста. Кнопка «Выгрузить LLM» освобождает видеопамять, например перед игрой.
+The stack uses no Docker, WSL 2, or browser-based chat. Goose connects directly to `llama-swap` at `http://127.0.0.1:8085`, which starts the requested model and unloads the previous model from VRAM.
 
-Установка запускается двойным кликом по `Install.bat`, работа начинается с `C:\AI\Start-AI.bat`.
+## Quick Start
 
-## Почему ушёл с Docker и Open WebUI
+Requirements:
 
-Раньше чатом в этой сборке был Open WebUI, а работал он в Docker вместе с поиском SearXNG. Со временем стало понятно, что эта связка больше мешает, чем помогает.
+- Windows 11
+- Python 3.11 or newer
+- Node.js LTS
+- A current GPU driver
+- Git and a .NET SDK are optional, for building `.exe` files
 
-Docker Desktop вместе с WSL 2 (процесс `Vmmem`) занимали около 25 ГБ на диске и держали в памяти свою виртуальную машину. Всё это ради того, чтобы открыть веб-интерфейс в браузере. Каждый запуск начинался с ожидания, пока поднимется движок Docker и стартуют контейнеры. Модели при этом всё равно работали на самой Windows, и контейнеру приходилось ходить к локальному `llama-swap` через `host.docker.internal`. Если в системе включён прокси, такие обращения иногда ломались, и приходилось разбираться, почему чат не видит модели.
+Installation:
 
-При этом сам Open WebUI оставался просто чатом в браузере. Goose Desktop — обычная программа для Windows, без контейнеров. Она ходит в `llama-swap` напрямую и сразу работает как агент: читает и правит файлы, выполняет команды в терминале, управляет браузером и компьютером, помнит факты между чатами, запускает задачи по расписанию и подключает скиллы и MCP-серверы, например Google Colab или КОМПАС-3D. Голос тоже локальный, без облачных ключей.
+1. Download or clone the repository.
+2. Extract it outside OneDrive and outside directories containing non-ASCII characters or spaces. `C:\Temp\local-ai` is suitable.
+3. Run `Install.bat`.
+4. Choose the recommended preset or select optional modules.
+5. Download a model when prompted, or run the model downloader later.
 
-После удаления Docker и Open WebUI на диске `C:` освободилось около 25 ГБ.
-
-Если вам удобнее старая сборка на Docker и Open WebUI, она сохранена в отдельной ветке: [legacy-docker-open-webui](https://github.com/DSKirito/local-ai-windows-stack/tree/legacy-docker-open-webui).
-
-```
-git clone -b legacy-docker-open-webui https://github.com/DSKirito/local-ai-windows-stack.git
-```
-
-## Быстрый старт
-
-Что нужно заранее:
-
-- Python 3.11 или новее (`winget install -e --id Python.Python.3.11`). Он нужен голосовому мосту и дополнительным модулям.
-- Node.js (`winget install -e --id OpenJS.NodeJS.LTS`). Им применяется патч интерфейса Goose и работает офлайн-документация context.
-- Свежий драйвер видеокарты.
-- По желанию: Git и .NET SDK (для сборки `.exe` на C#).
-
-Docker ставить не нужно.
-
-Установка:
-
-1. Скачайте репозиторий: **Code → Download ZIP** на странице GitHub, либо `git clone https://github.com/DSKirito/local-ai-windows-stack.git`.
-2. Распакуйте архив в папку без кириллицы и пробелов, не внутри OneDrive. Подойдёт, например, `C:\Temp\local-ai`.
-3. Дважды кликните `Install.bat`. Если появится синее окно SmartScreen, нажмите «Подробнее», затем «Выполнить в любом случае».
-4. В меню выберите набор модулей. Enter означает рекомендуемый набор: только база, без ComfyUI. Дополнительные модули установщик предложит отдельно.
-5. В конце установщик спросит, скачать ли модель сейчас. Можно выбрать её сразу или сделать это позже.
-
-То же самое из PowerShell, с параметрами или без:
+PowerShell installation:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+Useful presets:
+
+```powershell
+Install.bat -Preset Base
+Install.bat -Preset Recommended
 Install.bat -Preset Full
 ```
 
-Установщик проверяет видеокарту и свободное место. Он скачивает официальный Goose Desktop 1.64.0 с GitHub и ставит его в `%LOCALAPPDATA%\Programs\Goose`, затем применяет к нему патч из `files\Goose\scripts`. Сам пропатченный `app.asar` в репозитории не лежит, патч собирает его из оригинального файла версии 1.64.0 и делает резервные копии `app.asar.bak-before-livevoice` и `Goose.exe.bak-before-livevoice`. Повторный запуск `Install.bat` безопасен: уже установленное не перекачивается, модели и ваш `config.yaml` Goose не удаляются, а недостающий модуль можно добавить позже.
+## Starting and Stopping
 
-Запуск и остановка:
+- `C:\AI\Start-AI.bat` refreshes the model list, starts `llama-swap`, and opens Goose Desktop.
+- `C:\AI\Stop-AI.bat` stops Goose, voice services, model engines, and optional modules.
+- `C:\AI\Refresh-Models.bat` rebuilds the model list.
 
-- `C:\AI\Start-AI.bat` обновляет список моделей, запускает `llama-swap` на порту 8085 и открывает Goose Desktop. Если установлен Google Colab, поднимается и он (порт 8091). Goose сам запускает голосовой мост на `127.0.0.1:18765`.
-- `C:\AI\Stop-AI.bat` закрывает Goose, останавливает голосовой мост, `llama-swap`, движки моделей и дополнительные модули, если они запущены.
-- Первый ответ после выбора модели занимает 5–15 секунд, пока модель грузится в видеопамять. Дальше ответы идут сразу.
-- Модель выбирается в Goose в списке моделей. Имя по умолчанию в конфиге: `Qwen4-35B-A3B-Uncensored-NVFP4`. Если скачали другую модель, поменяйте имя в `%APPDATA%\Block\goose\config\config.yaml` и в `custom_providers\custom_llama_swap.json`. Список имён виден на http://localhost:8085/ui/.
+Ports used by the stack include `8085`, `18765`, `8088`–`8091`, and `8188`. Allow private-network access if Windows Firewall prompts.
 
-Порты `8085`, `8091` и `18765` должны быть свободны, а у дополнительных модулей ещё `8088`–`8090` и `8188`. Брандмауэр Windows может один раз спросить разрешение для `llama-swap.exe` или `python.exe`, разрешите его для частных сетей.
+## Hardware
 
-## Железо
+Tested on Windows 11. 32 GB of RAM and 60 GB of free disk space are recommended.
 
-Проверялось на Windows 11. Для комфортной работы нужно от 32 ГБ оперативной памяти и от 60 ГБ на диске.
-
-| Видеокарта | Что работает |
+| Hardware | Supported setup |
 |---|---|
-| NVIDIA RTX 50xx | Всё, включая Basalt. Модели `.basalt` (NVFP4) на этих картах самые быстрые, и Qwen4 на Basalt понимает фото и видео |
-| NVIDIA RTX 30/40 | Basalt не запустится, он рассчитан только на RTX 50xx (Blackwell, CUDA 13). Используйте `llama-server` и модели `.gguf` |
-| AMD Radeon | То же, что RTX 30/40, но `llama-server` нужно заменить на сборку с Vulkan (см. ниже) |
-| Ноутбук со встроенной графикой Intel/AMD | Только `llama-server` с Vulkan и `.gguf`. При 16 ГБ ОЗУ берите модели до 8–9B, при 32+ ГБ ОЗУ пойдёт Qwen4-35B-A3B в GGUF |
-| Windows on Arm, NVIDIA N1X (Blackwell, `sm_121`) | У Basalt есть официальная сборка `windows-arm64` |
+| NVIDIA RTX 50xx | All engines, including Basalt `.basalt` models |
+| NVIDIA RTX 30/40 | Basalt is unsupported; use `llama-server` with `.gguf` |
+| AMD Radeon | Use `llama-server` with the Vulkan build and `.gguf` |
+| Intel/AMD integrated graphics | Use Vulkan `llama-server` with `.gguf` |
+| Windows on Arm / NVIDIA N1X | Basalt provides an official `windows-arm64` build |
 
-Зрение Basalt включается параметром `--vision dynamic`, с которым `sync-models.ps1` запускает движок. Для него нужны общие библиотеки FFmpeg 9.1 в `C:\AI\Engines\Basalt\bin\`, установщик кладёт их туда сам. Чтобы разобрать картинку или видео, выберите модель Qwen4 и перетащите файл в чат.
+Basalt vision is enabled by `--vision dynamic`. Install FFmpeg 9.1 libraries are copied to `C:\AI\Engines\Basalt\bin\`. Select a Qwen4 model and attach an image or video to the Goose chat to use vision.
 
-### AMD
+## AMD
 
-Установщик скачивает llama.cpp в варианте для NVIDIA (CUDA). На AMD такая сборка считает на процессоре, поэтому её надо заменить:
+The installer uses the NVIDIA CUDA build of llama.cpp. AMD Radeon users should replace `C:\AI\Engines\llama-server\` with the Vulkan build from the [llama.cpp releases](https://github.com/ggml-org/llama.cpp/releases).
 
-1. Поставьте свежий драйвер AMD Adrenalin, Vulkan в нём уже есть.
-2. Со страницы https://github.com/ggml-org/llama.cpp/releases скачайте `llama-bXXXXX-bin-win-vulkan-x64.zip`.
-3. Распакуйте его в `C:\AI\Engines\llama-server\` с заменой файлов.
+Download `llama-bXXXXX-bin-win-vulkan-x64.zip`, extract it over `C:\AI\Engines\llama-server\`, then run `Refresh-Models.bat`.
 
-После этого `.gguf` модели и `llama-swap` работают на видеокарте AMD, а Goose Desktop просто обращается к `llama-swap`. Повторный запуск установщика сборку Vulkan не перезапишет, если `llama-server.exe` на месте. ComfyUI на AMD под Windows требует отдельной ручной настройки (ROCm через WSL, ZLUDA или DirectML) и работает медленнее, так что его лучше не ставить. Сам Goose, голосовой мост и дополнительные модули от видеокарты не зависят.
+## Models
 
-
-## Модели
-
-Список проверенных моделей:
+List the verified model catalog:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\download-model.ps1 -List
 ```
 
-Скачать модель по короткому имени:
+Download a model by catalog name:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\download-model.ps1 -Model qwen4
 ```
 
-Скрипт кладёт `.basalt` в `C:\AI\Models\Basalt`, а `.gguf` в `C:\AI\Models\GGUF`, качает через aria2 с докачкой и после загрузки обновляет список моделей. Если ставили не в `C:\AI`, добавьте `-Root "D:\AI"`.
+Files:
 
-Размеры в таблице такие, как их показывает Windows.
+- `.basalt` models are stored in `C:\AI\Models\Basalt`.
+- `.gguf` models are stored in `C:\AI\Models\GGUF`.
+- Vision models use the `mmproj` file placed beside the GGUF model.
+- Downloads use aria2 when available and curl with resume support otherwise.
 
-| `-Model` | Модель | Формат | Размер | Видеопамять | Для чего |
-|---|---|---|---|---|---|
-| `qwen4` | Qwen4-35B-A3B-NVFP4 | `.basalt` | ~32 ГБ | 16 ГБ, RTX 50xx | Основная рекомендуемая. Быстрая MoE, понимает фото и видео |
-| `qwen4-uncensored` | Qwen4-35B-A3B-Uncensored-NVFP4 | `.basalt` | ~32 ГБ | 16 ГБ, RTX 50xx | Та же Qwen4 без фильтров отказа |
-| `qwen4-abliterated` | Qwen4-35B-A3B-abliterated-NVFP4 | `.basalt` | ~32 ГБ | 16 ГБ, RTX 50xx | Qwen4 с отказами, убранными другим способом |
-| `qwen4-gguf` | Qwen4-35B-A3B GGUF Q4_K_M + mmproj | `.gguf` | ~32.8 + 0.8 ГБ | 24+ ГБ или 32+ ГБ ОЗУ | Qwen4 для карт без RTX 50xx, хорошее качество, понимает картинки |
-| `qwen4-gguf-compact` | Qwen4-35B-A3B GGUF IQ2_XS + mmproj | `.gguf` | ~22.8 + 0.8 ГБ | 16 ГБ | Сжатая Qwen4 для 16 ГБ без RTX 50xx, понимает картинки |
-| `qwen4-gguf-abliterated` | Huihui Qwen4-35B-A3B abliterated UD-IQ4_XS + mmproj | `.gguf` | ~29.8 + 0.8 ГБ | 24+ ГБ или 32+ ГБ ОЗУ | Qwen4 без фильтров отказа (Unsloth Dynamic, 2 части), понимает картинки |
-| `qwen4-gguf-abliterated-compact` | Huihui Qwen4-35B-A3B abliterated UD-IQ2_XS + mmproj | `.gguf` | ~22.8 + 0.8 ГБ | 16 ГБ | Сжатая Qwen4 без отказов (Unsloth Dynamic, 2 части) для 16 ГБ, понимает картинки |
-| `qwen3-8b` | Qwen3-8B Q4_K_M | `.gguf` | ~4.7 ГБ | 8 ГБ | Небольшая модель на каждый день, хорошо знает русский |
-| `llama31-8b` | Llama 3.1 8B Instruct Q4_K_M | `.gguf` | ~4.6 ГБ | 8 ГБ | Лёгкий чат, лучше на английском |
-| `gemma3-12b` | Gemma 3 12B Instruct Q4_K_M | `.gguf` | ~6.8 ГБ | 12 ГБ | Тексты, пересказы, объяснения |
-| `qwen3-14b` | Qwen3-14B Q4_K_M | `.gguf` | ~8.4 ГБ | 12 ГБ | Заметно умнее 8B |
-| `qwen3-14b-abliterated` | Qwen3-14B abliterated Q4_K_M | `.gguf` | ~8.4 ГБ | 12 ГБ | Qwen3 14B без фильтров отказа |
-| `mistral-small-24b` | Mistral Small 24B Instruct 2501 Q4_K_M | `.gguf` | ~13.3 ГБ | 16 ГБ | Тексты и диалоги |
-| `qwen3-30b-a3b` | Qwen3-30B-A3B Instruct 2507 Q4_K_M | `.gguf` | ~17.3 ГБ | 16 ГБ | Быстрая MoE, на 16 ГБ часть может уйти в ОЗУ |
-| `qwen3-30b-a3b-q3` | Qwen3-30B-A3B Instruct 2507 Q3_K_M | `.gguf` | ~13.7 ГБ | 16 ГБ | То же, но сильнее сжата |
-| `qwen3-coder-30b` | Qwen3-Coder 30B-A3B Instruct Q4_K_M | `.gguf` | ~17.3 ГБ | 16–24 ГБ | Код |
-| `qwen3-32b` | Qwen3-32B Q4_K_M | `.gguf` | ~18.4 ГБ | 24 ГБ | Плотная модель, хороша в рассуждениях и текстах, медленнее MoE |
-| `qwen25-coder-32b` | Qwen2.5-Coder 32B Instruct Q4_K_M | `.gguf` | ~18.5 ГБ | 24 ГБ | Код |
+To install a custom model:
 
-Что выбрать:
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\download-model.ps1 -Repo author/repository -File model.gguf
+```
 
-- RTX 50xx с 16 ГБ: `qwen4`, или `qwen4-uncensored`, если не нужны отказы.
-- 8 ГБ: `qwen3-8b`. 12 ГБ: `qwen3-14b`.
-- 16 ГБ без RTX 50xx, включая AMD: `qwen4-gguf-compact`.
-- Нет RTX 50xx, но есть 24+ ГБ видеопамяти или 32+ ГБ ОЗУ: `qwen4-gguf`.
-- 24 ГБ и нужен код: `qwen25-coder-32b` или `qwen3-coder-30b`.
+## Optional Modules
 
-`qwen4` и `qwen4-uncensored` отличаются только поведением. Обычная версия иногда отказывается отвечать на спорные просьбы, у версии без цензуры эти ограничения сняты.
+| Module | Description | Disk space | Port | Flag |
+|---|---|---:|---:|---|
+| Base | llama-swap, Basalt, llama-server, Goose, voice bridge, skills | ~3–5 GB | 8085, 18765 | none |
+| ComfyUI + Flux.1 Schnell | Local image generation | ~20–25 GB | 8188 | `-WithComfyUI` |
+| KOMPAS-3D | Experimental KOMPAS MCP integration | ~0.3 GB | 8088 | `-WithKompas` |
+| Voice Bot | Discord, VB-Cable, and Soundpad conversation bot | ~1.5 GB | 8089 | `-WithVoiceBot` |
+| PC Voice Control | Voice control for applications and Windows | ~1.5 GB | 8090 | `-WithPCVoiceControl` |
+| Google Colab | Google Colab notebook integration | ~0.5 GB | 8091 | `-WithColabMCP` |
 
-Файлы Qwen4 в GGUF весят 24–35 ГБ, потому что внутри лежит большая таблица n-gram эмбеддингов, около 11,5 ГБ. При скачивании `qwen4-gguf` и `qwen4-gguf-compact` скрипт сам кладёт рядом файл зрения `mmproj`, в отдельную подпапку `Models\GGUF\Qwen4-35B-A3B-Q4_K_M\` или `Models\GGUF\Qwen4-35B-A3B-IQ2_XS\`. Для этих моделей нужен llama.cpp b12969 или новее, установщик ставит свежий.
-
-Для `qwen4-gguf-abliterated` и `qwen4-gguf-abliterated-compact` используются готовые пропатченные кванты из [huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF](https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF) (скрипт сам скачивает обе части GGUF и `mmproj-BF16.gguf` в одну подпапку). Если нужен другой квант Unsloth (`UD-IQ1_S`–`BF16`) или своя глубина снятия отказов (`--start-layer` / `--end-layer`), в том же репозитории есть папка [`patch-unsloth`](https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/tree/main/patch-unsloth) с патчером весов (~65 ГБ).
-
-Любую другую модель можно скачать через `-Repo <автор>/<репозиторий> -File <файл>` или просто скопировать в нужную папку и запустить `Refresh-Models.bat`. Модель из нескольких частей и файл `mmproj` кладите в отдельную подпапку вместе с моделью.
-
+Optional modules can be added later by rerunning `Install.bat` with the corresponding flag.
 
 ## Goose Desktop
 
-### Что меняет патч
-
-Официальный Goose Desktop 1.64.0 ставится как есть, а два скрипта меняют его интерфейс:
-
-- `files\Goose\scripts\patch_goose_live_voice.js` правит `resources\app.asar` и отключает в `Goose.exe` проверку целостности `app.asar` (Electron fuse). Без этого Goose не запустится с изменённым файлом.
-- `files\Goose\scripts\disable_asar_fuse.js` делает то же отключение отдельно. С параметром `--restore` он возвращает оригинальный `Goose.exe`.
-
-Патч привязан к файлам именно версии 1.64.0. На другой версии он остановится с ошибкой и ничего не сломает.
-
-Что появляется после патча v3:
-
-- **Плавающая панель Live Voice.** Тёмная «пилюля» по центру вверху окна, её можно перетащить мышкой. На ней живая аудиоволна, которая показывает звук с микрофона и озвучку. Шестерёнка открывает выбор голоса: локальные голоса Piper из `C:\AI\goose-voice\voices\` и голоса Windows (SAPI5). Там же можно послушать голос кнопкой ▶, выбрать скорость от `0.8x` до `1.4x`, переключить режим «Авто» (фраза отправляется сама после паузы, VAD) или Push-to-Talk (`Alt+V`, говорите, пока держите клавишу). Ещё там есть тумблеры «TTS» (озвучивать ответы) и «Голосовой стиль» (ответы короче и без разметки, их удобнее слушать). Под пилюлей открывается чат-панель голосового разговора с лентой реплик и полем ввода. Пока модель говорит, её можно перебить голосом, а клавиша `Space` сразу останавливает речь.
-- **Верхняя панель Goose.** Кнопка «Live» включает и выключает голосовой разговор. Рядом цветной индикатор статуса модели: запущена ли она, сколько занято видеопамяти и оперативной памяти. Дальше кнопки «Перенос» (`/handoff`: Goose сохраняет краткую выжимку диалога в `AGENTS.md`, и её можно продолжить в чистом чате) и «Выгрузить LLM».
-- **Встроенная панель `llama-swap`.** Клик по индикатору статуса открывает прямо в окне Goose веб-интерфейс `llama-swap` (http://localhost:8085/ui/#/). В шапке панели видно, запущен ли роутер, и есть кнопки «Обновить», «В браузере» и «✕». Панель закрывается по `Esc` или клику вне неё. Если роутер не запущен, внутри будет надпись «llama-swap остановлен». Сама панель роутер не запускает и модель не загружает.
-- **Лимит контекста.** Рядом со счётчиком токенов есть кнопка выбора лимита: готовые значения от `32K` до `2M` или своё число. Выбранный лимит записывается и в Goose, и в `config.yaml` роутера `llama-swap`, поэтому оба места совпадают.
-- **Автозапуск llama-swap.** Когда вы отправляете сообщение, Goose спрашивает голосовой мост, запущен ли `llama-swap`. Если нет, мост поднимает его из `C:\AI\Router`.
-- При запуске Goose голосовой мост `live_bridge.py` стартует в фоне сам.
-
-Патч v3 всегда собирается из оригинального `app.asar` (резервная копия `app.asar.bak-before-livevoice`), поэтому повторный запуск `Install.bat` обновляет прежний патч Live Voice до v3.
-
-Пути моста по умолчанию: `C:\AI\Router\llama-swap.exe` и `C:\AI\Router\config.yaml`, порт 8085. Их можно поменять переменными `GOOSE_LLAMA_SWAP_EXE`, `GOOSE_LLAMA_SWAP_CONFIG` и `GOOSE_LLM_PORT`.
-
-Откатить патч можно так: закройте Goose, верните `app.asar.bak-before-livevoice` на место `app.asar` и выполните `node disable_asar_fuse.js --restore` из `C:\AI\goose-voice\scripts`.
-
-### Голосовой мост
-
-Папка `C:\AI\goose-voice`. `live_bridge.py` обслуживает Live Voice, выбор голоса, статус модели, лимит контекста, автозапуск и выгрузку модели. Настройки голоса хранятся в `C:\AI\goose-voice\voice_settings.json`. `server.py` — MCP-расширение «Локальный голос» с инструментами `listen`, `speak`, `list_audio_devices` и `phone_call`. Звонок через `phone_call` Goose делает только по явной просьбе, для него нужен телефон, подключённый по ADB.
-
-Проверить мост можно в браузере: http://127.0.0.1:18765/health должен вернуть JSON с `"ok": true`, когда Goose запущен. Список голосов отдаёт http://127.0.0.1:18765/voices, статус модели http://127.0.0.1:18765/llm-status, лимит контекста http://127.0.0.1:18765/context. Логи лежат в `C:\AI\goose-voice\live_bridge.log` и `llama_swap_autostart.log`.
-
-### Расширения
-
-Названия и описания расширений в `files\Goose\config\config.yaml.example` написаны по-русски, чтобы в списке было понятно, что делает каждое. Внутренние имена (`developer`, `memory` и так далее) оставлены как есть, по ним Goose находит расширения.
-
-| Ключ | Как подписано | Что делает |
-|---|---|---|
-| `developer` | Разработчик | Читает и правит файлы, выполняет команды в терминале |
-| `computercontroller` | Управление компьютером | Окна, снимки экрана, клавиатура, мышь, запуск программ |
-| `scheduler` | Расписание | Запускает сохранённые задачи по времени |
-| `extensionmanager` | Управление расширениями | Включает и выключает расширения из чата |
-| `summon` | Подагенты | Подгружает знания и поручает часть работы отдельному агенту |
-| `analyze` | Анализ кода | Обзор папок, структура файлов, граф вызовов |
-| `apps` | Приложения | Небольшие окна на HTML, CSS и JavaScript |
-| `tom` | Постоянная памятка | Текст, который добавляется к каждому сообщению |
-| `memory` | Память | Запоминает факты между чатами |
-| `goose-voice` | Локальный голос | Распознавание речи и русская озвучка без ключей |
-| `context` | Офлайн-документация | Локальный справочник по библиотекам (@neuledge/context) |
-| `colab-mcp` | Google Colab | Блокноты Google Colab через локальный сервер на порту 8091 |
-
-Выключенные по умолчанию `todo`, `summarize`, `code_execution`, `chatrecall`, `autovisualiser` и `tutorial` тоже подписаны по-русски.
-
-Если `config.yaml` у вас уже был, установщик его не трогает и кладёт пример рядом, в `%APPDATA%\Block\goose\config\config.yaml.example`.
-
-### Скиллы
-
-Скиллы лежат в `%USERPROFILE%\.agents\skills\` и вызываются из меню «/» в чате. Описание каждого скилла тоже на русском.
-
-| Скилл | Для чего |
-|---|---|
-| `voice` | Голосовой ход: слушает микрофон и отвечает вслух |
-| `visual-preview` | Показывает превью веб-страницы или 3D-сцены скриншотом |
-| `create-skill` | Создаёт новый скилл |
-| `handoff` | Записывает `AGENTS.md`, чтобы следующий чат подхватил контекст |
-| `playwright-cli` | Управляет браузером и работает с тестами Playwright |
-| `systematic-debugging` | Ищет причину ошибки, прежде чем что-то исправлять |
-| `verification-before-completion` | Проверяет результат, прежде чем говорить, что всё готово |
-| `threejs-gameplay-systems` | Собирает игровые системы на Three.js |
-| `threejs-debug-profiler` | Отлаживает и профилирует игры на Three.js |
-| `threejs-qa-release` | Проверяет игру на Three.js перед выпуском |
-
-Общие правила для Goose лежат в `%APPDATA%\Block\goose\config\.goosehints`: отвечать по-русски, работать в `C:\AI\goose-workspace`, вести `AGENTS.md` и не удалять ничего без явного «да».
-
-## Модули установщика
-
-База ставится всегда: `llama-swap`, Basalt, `llama-server`, Goose Desktop с патчем, голосовой мост, скиллы и настройки. Остальное выбирается в меню или флагом, и любой модуль можно добавить позже повторным запуском.
-
-| Модуль | Что даёт | Место | Порт | Флаг |
-|---|---|---|---|---|
-| База | Папки, `llama-swap`, Basalt, `llama-server`, Goose Desktop 1.64.0 с патчем v3, `goose-voice`, скиллы, aria2, `Start-AI.bat` / `Stop-AI.bat` / `Refresh-Models.bat` | ~3–5 ГБ без моделей и Goose | 8085, 18765 | нет |
-| 4. ComfyUI + Flux.1 Schnell | Генерация картинок | ~20–25 ГБ | 8188 | `-WithComfyUI` |
-| 5. КОМПАС-3D | `kompas-mcp`, экспериментальный, выключен по умолчанию | ~0,3 ГБ | 8088 | `-WithKompas` |
-| 7. Голосовой бот (Discord / VB-Cable / Soundpad) | `soundpad-tool`: голосовой собеседник для Discord и игр. Выключен по умолчанию | ~1,5 ГБ | 8089 | `-WithVoiceBot` (или старый `-WithSoundpad`) |
-| 8. Голосовое управление ПК | `pc-voice-control`: отдельный ассистент, который по голосовой команде открывает программы и сайты, меняет громкость, смотрит на экран. Выключен по умолчанию | ~1,5 ГБ | 8090 | `-WithPCVoiceControl` |
-| 9. Google Colab | `colab-mcp`: работа с блокнотами Google Colab из Goose. Выключен по умолчанию | ~0,5 ГБ | 8091 | `-WithColabMCP` |
-
-Готовые наборы: `-Preset Base` и `-Preset Recommended` ставят только базу, `-Preset Full` ставит базу и ComfyUI. КОМПАС-3D, голосовой бот, голосовое управление ПК и Google Colab ставятся только по своему флагу или по ответу «да» в меню.
-
-Старые модули времён Open WebUI (Build Tools, «Браузер и медиа», отдельный голосовой сервер и гибридный Pipe) убраны из `main` и остались в ветке [legacy-docker-open-webui](https://github.com/DSKirito/local-ai-windows-stack/tree/legacy-docker-open-webui).
-
-### ComfyUI
-
-ComfyUI рисует картинки по описанию локально, на видеокарте NVIDIA. В сборке используется Flux.1 Schnell в варианте fp8, картинка 1024×1024 готова примерно за 5–8 секунд. По умолчанию модуль выключен: он занимает 20–25 ГБ, нормально работает на NVIDIA с 12–16 ГБ видеопамяти, а на 8 ГБ Flux идёт медленно. Ещё он делит видеопамять с языковой моделью, поэтому иногда большую модель приходится выгружать кнопкой «Выгрузить LLM».
-
-ComfyUI не стартует вместе с `Start-AI.bat`. Когда нужны картинки, запустите `C:\AI\Tools\ComfyUI\Start-ComfyUI.bat` и откройте http://localhost:8188. Остановить можно через `Stop-ComfyUI.bat` или `Stop-AI.bat`. На AMD этот модуль лучше пропустить.
-
-### КОМПАС-3D (kompas-mcp), экспериментальный модуль
-
-Модуль даёт возможность управлять КОМПАС-3D: создавать документы, чертить, строить 3D-детали, проверять геометрию, экспортировать. Основан на проекте [noki1928/kompas-mcp](https://github.com/noki1928/kompas-mcp) (лицензия MIT).
-
-Модуль экспериментальный. Автор сам предупреждает, что КОМПАС может упасть, поэтому перед работой с важными файлами делайте резервные копии. Выполнение произвольных Python-скриптов в КОМПАС (`KOMPAS_ALLOW_SCRIPTS`) выключено, и файлы запуска его не включают. Автор тестировал сервер на КОМПАС-3D v25, на других версиях совместимость не гарантируется.
-
-Нужен установленный КОМПАС-3D и Python 3.11–3.13. Поставить: `Install.bat -WithKompas`.
-
-Для работы запустите КОМПАС-3D, затем `C:\AI\Tools\kompas-mcp\Start-Kompas-MCP.bat`. Сервер `kompas-mcp` работает по stdio, поэтому в Goose его можно добавить как локальное расширение командой `C:\AI\Tools\kompas-mcp\.venv\Scripts\python.exe C:\AI\Tools\kompas-mcp\server.py`. Батник запускает обёртку `mcpo` на порту 8088. Остановить: `Stop-Kompas-MCP.bat` или `Stop-AI.bat`. Сам по себе при старте сборки модуль не запускается.
-
-У сервера больше 80 инструментов, и их описания съедают контекст, поэтому включайте его только когда работаете с КОМПАС.
-
-### Google Colab (colab-mcp)
-
-Модуль 9 (`Install.bat -WithColabMCP`) ставит [googlecolab/colab-mcp](https://github.com/googlecolab/colab-mcp) в `C:\AI\Tools\colab-mcp`. Сам colab-mcp умеет только stdio, поэтому рядом лежит `http_server.py`, который поднимает его как Streamable HTTP на `http://127.0.0.1:8091/mcp`. В конфиге Goose это расширение «Google Colab».
-
-`Start-AI.bat` запускает сервер сам, если модуль установлен. Отдельно: `Start-Colab-MCP.bat`, остановка `Stop-Colab-MCP.bat` или `Stop-AI.bat`. Для работы с блокнотами нужен вход в аккаунт Google в браузере, это делает сам Colab.
-
-### Голосовой бот (Discord / VB-Cable / Soundpad)
-
-Модуль 7 (`Install.bat -WithVoiceBot`, старый флаг `-WithSoundpad` тоже работает) — голосовой бот для разговоров в Discord и играх. Раньше он назывался просто Soundpad и умел только произносить текст и проигрывать звуки. Теперь он сам слушает разговор и отвечает голосом.
-
-Как звук попадает к собеседникам:
-
-- **VB-Cable.** Основной режим. Микшер складывает звук с микрофона и голос бота прямо в памяти и отдаёт их в `CABLE Input`, файлы на диск не пишутся. В Discord или игре микрофоном выбирается `CABLE Output`. Себя бот слышит в наушниках или колонках.
-- **Напрямую.** Бот говорит в наушники или колонки, в микрофон ничего не уходит.
-- **Soundpad.** Запасной вариант: голос идёт через виртуальный микрофон Soundpad. Нужна полная версия Soundpad с включённым Remote Control. Старые функции Soundpad остались: произнести текст, показать список звуков, проиграть и остановить звук.
-
-Голос — локальный нейроголос Silero v5 для русского. Установщик скачивает модель `v5_ru.pt` и ставит PyTorch для процессора, так что видеокарта боту не нужна. Числа перед озвучкой переводятся в слова.
-
-Слушает бот через WASAPI: микрофон и, если нужно, звук системы. Распознаёт речь faster-whisper на процессоре. Отвечать он может на каждую фразу, только после обращения («бот», «эй бот») или только по кнопке. Пока бот говорит, его можно перебить голосом: он отличает чужую речь от собственного голоса, который попадает в микрофон из наушников, и замолкает.
-
-У бота своя панель `http://127.0.0.1:8089/`. Там включается прослушивание, выбирается режим вывода, голос, модель и постоянный контекст. Модель может быть локальной (Qwen4 через `llama-swap`) или облачной, через любой OpenAI-совместимый API со своим ключом. Настройки лежат в `ears_config.json` в папке модуля.
-
-Запуск: `C:\AI\Tools\soundpad-tool\Start-Voice-Bot.bat` поднимает сервер и сразу включает прослушивание. `Start-Soundpad-Tool.bat` запускает только сервер. Остановка: `Stop-Soundpad-Tool.bat` или `Stop-AI.bat`. При старте сборки бот сам не запускается.
-
-### Голосовое управление ПК
-
-Модуль 8 (`Install.bat -WithPCVoiceControl`) — отдельный ассистент, который выполняет команды на компьютере: открывает программы и игры из Steam, сайты, ищет в интернете, переключает окна, меняет громкость, печатает текст, делает скриншоты, кликает по экрану, ищет файлы, ставит таймеры, рассказывает о загрузке и температуре. Он не связан с голосовым ботом из модуля 7: у него свой порт 8090, своё окружение Python 3.11 в `C:\AI\Tools\pc-voice-control\.venv` и своя копия голоса Silero.
-
-Слушает только физический микрофон, виртуальные кабели и loopback пропускает. Микрофон выбирается автоматически, системные устройства по умолчанию не меняются. Команда начинается с имени ассистента. По умолчанию это «Джарвис», ещё отзывается на «Компьютер». Имя можно поменять в панели `http://127.0.0.1:8090/` или голосом: «Джарвис, теперь тебя зовут Пятница». Вместо имени можно нажать `Ctrl+Alt+Space`. Если сказать только имя, ассистент подаст сигнал и подождёт команду несколько секунд. Команду можно и написать текстом в панели.
-
-Отвечает голосом Silero v5, числа, проценты, градусы, время и единицы измерения произносятся словами. Думает локальная Qwen4 через `llama-swap` или облачная модель по API-ключу (URL, модель и ключ задаются в панели). За одну команду ассистент может сделать до 8 шагов с вызовом инструментов.
-
-Чтобы понять, что на экране, ассистент делает снимок экрана. Снимок уменьшается до ширины 1600 пикселей, по краям рисуются линейки с координатами, а клик пересчитывается обратно в разрешение монитора, так что на 2K и других экранах он попадает туда же, куда показывает модель. Если просьба касается того, что уже открыто, ассистент сначала смотрит на экран. Для YouTube есть отдельная команда: она находит ролик по запросу и сразу открывает его на воспроизведение. «Стоп», «усни» или «выключи микрофон» действительно выключают прослушивание, включить обратно можно горячей клавишей или кнопкой в панели.
-
-Безопасность в два уровня. Обычные действия выполняются сразу. Закрытие программ, выключение, перезагрузка и сон, удаление файлов (только в корзину) и команды PowerShell сначала ждут подтверждения 25 секунд: «да» или «отмена» голосом либо кнопкой в панели.
-
-Запуск: `C:\AI\Tools\pc-voice-control\Start-PC-Voice-Control.bat`, остановка: `Stop-PC-Voice-Control.bat` или `Stop-AI.bat`. Для работы нужна запущенная модель: локальная через `Start-AI.bat` или облачная по ключу.
-
-## Чем это отличается от Ollama, LM Studio и голого llama.cpp
-
-- `llama-server` и Basalt по отдельности запускаются из командной строки, по одной модели за раз. Здесь модели обоих форматов видны `llama-swap`, и он переключает их сам.
-- Ollama и LM Studio не запускают модели `.basalt`, а именно они на RTX 50xx дают выигрыш в скорости.
-- Goose Desktop работает как агент: файлы, терминал, браузер, память, расписание, скиллы и MCP.
-- Всё лежит в одной папке `C:\AI`, кроме самого Goose, который ставится в свою обычную папку. Скрипты открыты, Docker не нужен.
-
-## Если что-то не работает
-
-- Goose не видит модель. Проверьте, что файл докачался и лежит в `Models\Basalt` или `Models\GGUF`, запустите `Refresh-Models.bat` и посмотрите список на http://localhost:8085/ui/. Имя модели в конфиге Goose должно совпадать с именем в этом списке.
-- Goose не запускается после установки. Скорее всего, патч не применился или стоит не версия 1.64.0. Запустите `Install.bat` ещё раз и посмотрите сообщения про патч. Если Node.js не установлен, патч пропускается.
-- Live Voice не отвечает. Откройте http://127.0.0.1:18765/health. Если страница не открывается, мост не запущен. Посмотрите `C:\AI\goose-voice\live_bridge.log`. Если там ошибка про Whisper, модель распознавания ещё не скачана: запустите установщик ещё раз, он скачивает её заранее.
-- «request exceeds the context window». Начните новый чат или уменьшите лимит кнопкой рядом со счётчиком токенов. Выбранный там лимит мост сам возвращает в `config.yaml` роутера, если `Start-AI.bat` или `Refresh-Models.bat` пересобрали этот файл.
-- Модель тормозит. Закройте программы, которые занимают видеокарту, перезапустите сборку через `Stop-AI.bat` и `Start-AI.bat` или возьмите модель поменьше.
-- Порт занят. `Stop-AI.bat`, потом `Start-AI.bat`. Если не помогло, перезагрузите компьютер.
-- Basalt не понимает картинку или видео. Проверьте, что в `C:\AI\Engines\Basalt\bin\` есть DLL FFmpeg (`avformat-*.dll`, `avcodec-*.dll`, `avutil-*.dll`, `swscale-*.dll`, `swresample-*.dll`, `avfilter-*.dll`, `avdevice-*.dll`). Если их нет, запустите установщик ещё раз.
-- Goose просит ключ для провайдера llama-swap. Локальному `llama-swap` ключ не нужен, подойдёт любая непустая строка, например `local`. Установщик записывает её в переменную пользователя `CUSTOM_LLAMA_SWAP_API_KEY`.
-
-Расширение «Разработчик» разрешает модели выполнять команды в терминале. Goose спрашивает подтверждение перед действиями, не отключайте эту проверку без необходимости.
-
-## Справочное
-
-<details>
-<summary>Структура папки C:\AI</summary>
-
-```
-C:\AI
-├── Start-AI.bat              запуск llama-swap, Colab MCP и Goose Desktop
-├── Stop-AI.bat               остановка всего
-├── Refresh-Models.bat        пересобрать список моделей
-├── install-modules.json      какие модули установлены (справочно)
-├── Engines\
-│   ├── Basalt\bin\           basalt.exe и DLL FFmpeg 9.1 для зрения
-│   └── llama-server\         llama-server.exe и библиотеки CUDA (или Vulkan на AMD)
-├── Models\
-│   ├── Basalt\               модели .basalt
-│   └── GGUF\                 модели .gguf
-├── Router\
-│   ├── llama-swap.exe
-│   ├── sync-models.ps1       сканер моделей, создаёт config.yaml
-│   └── config.yaml           создаётся автоматически, руками не править
-├── goose-voice\              голосовой мост Live Voice v3, порт 18765, и скрипты патча в scripts\
-├── goose-workspace\          рабочая папка Goose: проекты, screenshots, .learnings
-├── neuledge-context\         офлайн-документация библиотек и обёртка mcp-wrapper.mjs
-├── Tools\
-│   ├── aria2\                aria2c.exe
-│   ├── ComfyUI\              модуль 4, порт 8188
-│   ├── kompas-mcp\           модуль 5, порт 8088
-│   ├── soundpad-tool\        модуль 7, голосовой бот, порт 8089
-│   ├── pc-voice-control\     модуль 8, голосовое управление ПК, порт 8090
-│   └── colab-mcp\            модуль 9, Google Colab, порт 8091
-└── Projects\                 файлы, которые создаёт модель
-
-Goose Desktop:      %LOCALAPPDATA%\Programs\Goose
-Настройки Goose:    %APPDATA%\Block\goose\config
-Скиллы:             %USERPROFILE%\.agents\skills
-```
-
-</details>
-
-<details>
-<summary>Параметры install.ps1</summary>
-
-| Параметр | Что делает |
-|---|---|
-| `-Preset Base` / `Recommended` / `Full` | Готовый набор без меню: `Base` и `Recommended` ставят только базу, `Full` добавляет ComfyUI |
-| `-WithComfyUI` | Модуль 4 |
-| `-WithKompas` | Модуль 5, экспериментальный |
-| `-WithVoiceBot` | Модуль 7, Голосовой бот (Discord / VB-Cable / Soundpad) (порт 8089). Старое имя `-WithSoundpad` тоже работает |
-| `-WithPCVoiceControl` | Модуль 8, голосовое управление ПК (порт 8090) |
-| `-WithColabMCP` | Модуль 9, Google Colab (порт 8091) |
-| `-WithVisionModel` | Устарел, ничего не делает |
-| `-NonInteractive` | Без вопросов, по умолчанию Recommended |
-| `-SkipDownloads` | Не скачивать движки базы и Goose |
-| `-SkipModelDownload` | Не предлагать скачать модель и не скачивать Flux.1 Schnell |
-| `-Root` / `-InstallRoot` | Папка установки, по умолчанию `C:\AI`. Патч Goose запускает голосовой мост из `C:\AI\goose-voice`, поэтому лучше оставить `C:\AI` |
-
-</details>
-
-<details>
-<summary>История изменений</summary>
-
-- Исправлены запуск сервера инструментов в `Start-AI.bat`, пути относительно папки установки, том Open WebUI без `external: true`, случайный ключ SearXNG.
-- Добавлены модули браузера и медиа, голоса и ComfyUI. Установщик стал модульным и сам писал `docker-compose.yml`.
-- Basalt запускается с `--vision dynamic` и получает библиотеки FFmpeg 9.1. Отдельная vision-модель Qwen3-VL убрана.
-- `download-model.ps1` получил каталог моделей: `-List` и `-Model <имя>`. Добавлены GGUF-версии Qwen4.
-- `Install.bat` для запуска двойным кликом. Проверка Docker, WSL 2, видеокарты и места, предложение скачать модель в конце установки.
-- Экспериментальный модуль КОМПАС-3D (`-WithKompas`, порт 8088).
-- Модуль 6, гибридный Pipe «облако + локальная модель» (`-WithHybridPipe`).
-- Модуль 7, Soundpad (`-WithSoundpad`, порт 8089): озвучка текста через Soundpad, список, проигрывание и остановка звуков.
-- Модуль 7 обновлён и переименован в «Голосовой бот (Discord / VB-Cable / Soundpad)». Новый флаг `-WithVoiceBot`, старый `-WithSoundpad` работает.
-- Модуль 8, голосовое управление ПК (`-WithPCVoiceControl`, порт 8090).
-- Сборка переведена с Docker и Open WebUI на Goose Desktop 1.64.0. Прошлая версия сохранена в ветке `legacy-docker-open-webui`. Добавлены патч Live Voice, голосовой мост, скиллы и модуль Google Colab (`-WithColabMCP`, порт 8091). Названия и описания расширений и скиллов подписаны по-русски.
-- Добавлены модели Huihui Qwen4-35B-A3B abliterated в GGUF (`qwen4-gguf-abliterated` и `qwen4-gguf-abliterated-compact`), скрипт скачивания умеет модели из нескольких частей.
-- Интерфейс Goose обновлён до Local Pack v3: плавающая панель Live Voice с выбором голоса, индикатор статуса модели с VRAM/RAM, встроенная панель `llama-swap`, кнопка «Перенос» и переключатель лимита контекста. Из `main` убраны старые модули Open WebUI: Build Tools, «Браузер и медиа», голосовой сервер и гибридный Pipe.
-
-</details>
-
-## Лицензия
-
-MIT, см. [LICENSE](LICENSE). Движки, Goose Desktop, colab-mcp и модели распространяются под своими лицензиями.
+The installer applies a patch to Goose Desktop 1.64.0. The patch adds:
+
+- A floating Live Voice panel
+- Microphone and assistant speech controls
+- Automatic push-to-talk or voice-activity detection
+- Model status and VRAM/RAM information
+- A llama-swap panel
+- Handoff and unload-LLM controls
+
+The patch scripts remain in `files\Goose\scripts`. The repository does not contain a pre-patched `app.asar`.
+
+## Troubleshooting
+
+- **Goose cannot see a model:** Run `Refresh-Models.bat` and check `http://localhost:8085/ui/`.
+- **Goose does not start:** Verify that the 1.64.0 patch completed successfully and rerun `Install.bat`.
+- **Live Voice does not respond:** Check `http://127.0.0.1:18765/health` and `C:\AI\goose-voice\live_bridge.log`.
+- **Context window error:** Start a new chat or reduce the context limit.
+- **Port already in use:** Run `Stop-AI.bat`, then `Start-AI.bat`.
+- **A model is slow:** Close GPU-intensive applications or choose a smaller model.

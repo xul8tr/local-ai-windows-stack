@@ -1,9 +1,9 @@
 ﻿<#
 .SYNOPSIS
-  Скачивает модель с Hugging Face в папку моделей локального ИИ (с докачкой).
+  Downloads a model from Hugging Face into the local AI model directory with resume support.
 
 .DESCRIPTION
-  Файлы .basalt сохраняются в <Root>\Models\Basalt, файлы .gguf - в <Root>\Models\GGUF.
+  .basalt files are stored in <Root>\Models\Basalt and .gguf files in <Root>\Models\GGUF.
   Если есть aria2c, загрузка идёт в несколько потоков и умеет продолжаться после обрыва.
   Если aria2c нет, используется встроенный curl.exe (тоже с докачкой).
   После загрузки автоматически запускается Router\sync-models.ps1.
@@ -54,24 +54,24 @@ $ExtraFiles = @()
 # ---- Каталог проверенных моделей (репозитории и файлы сверены с Hugging Face) ----
 # SizeGb - размер файла в ГБ, как его показывает Windows (ГиБ).
 $Catalog = @(
-    [pscustomobject]@{ Name = 'qwen4';             Group = 'Basalt (NVIDIA RTX 50xx)'; Vram = '16 ГБ'; SizeGb = 32.0; Repo = 'jesdga/Qwen4-35B-A3B-Basalt';                    File = 'Qwen4-35B-A3B-NVFP4.basalt';                    About = 'Рекомендуемая основная: быстрая MoE, умная, понимает фото и видео' }
-    [pscustomobject]@{ Name = 'qwen4-uncensored';  Group = 'Basalt (NVIDIA RTX 50xx)'; Vram = '16 ГБ'; SizeGb = 32.0; Repo = 'da-z/Qwen4-35B-A3B-Uncensored-NVFP4-Basalt';     File = 'Qwen4-35B-A3B-Uncensored-NVFP4.basalt';         About = 'Та же Qwen4, но без фильтров отказа: отвечает свободнее' }
-    [pscustomobject]@{ Name = 'qwen4-abliterated'; Group = 'Basalt (NVIDIA RTX 50xx)'; Vram = '16 ГБ'; SizeGb = 32.0; Repo = 'SC117/Qwen4-35B-A3B-abliterated-Basalt';         File = 'Qwen4-35B-A3B-abliterated-NVFP4.basalt';        About = 'Qwen4 с убранными отказами другим способом (abliterated)' }
-    [pscustomobject]@{ Name = 'qwen4-gguf';         Group = 'Qwen4 в формате GGUF (RTX 30/40, AMD/Intel через Vulkan, ноутбуки с 32+ ГБ RAM)'; Vram = '24+ ГБ или RAM'; SizeGb = 32.8; Repo = 'omko-ai/Qwen4-35B-A3B-llama_cpp-GGUF'; File = 'Qwen4-35B-A3B-llama_cpp-Q4_K_M-35.2GB.gguf'; SubDir = 'Qwen4-35B-A3B-Q4_K_M'; Mmproj = 'mmproj-Qwen4-35B-A3B-llama_cpp-F16-0.9GB.gguf'; About = 'Qwen4 через llama-server, высокое качество (Q4_K_M), понимает картинки' }
-    [pscustomobject]@{ Name = 'qwen4-gguf-compact'; Group = 'Qwen4 в формате GGUF (RTX 30/40, AMD/Intel через Vulkan, ноутбуки с 32+ ГБ RAM)'; Vram = '16 ГБ'; SizeGb = 22.8; Repo = 'omko-ai/Qwen4-35B-A3B-llama_cpp-GGUF'; File = 'Qwen4-35B-A3B-llama_cpp-IQ2_XS-24.5GB.gguf'; SubDir = 'Qwen4-35B-A3B-IQ2_XS'; Mmproj = 'mmproj-Qwen4-35B-A3B-llama_cpp-F16-0.9GB.gguf'; About = 'Компактная Qwen4 (IQ2_XS): помещается в 16 ГБ видеопамяти, понимает картинки' }
-    [pscustomobject]@{ Name = 'qwen4-gguf-abliterated'; Group = 'Qwen4 в формате GGUF (RTX 30/40, AMD/Intel через Vulkan, ноутбуки с 32+ ГБ RAM)'; Vram = '24+ ГБ или RAM'; SizeGb = 29.8; Repo = 'huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF'; File = 'unsloth/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf'; ExtraFiles = @('unsloth/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf'); SubDir = 'Huihui-Qwen4-35B-A3B-abliterated-UD-IQ4_XS'; Mmproj = 'unsloth/mmproj-BF16.gguf'; About = 'Huihui Qwen4 abliterated (Unsloth UD-IQ4_XS, 2 части + mmproj): без отказов, понимает картинки' }
-    [pscustomobject]@{ Name = 'qwen4-gguf-abliterated-compact'; Group = 'Qwen4 в формате GGUF (RTX 30/40, AMD/Intel через Vulkan, ноутбуки с 32+ ГБ RAM)'; Vram = '16 ГБ'; SizeGb = 22.8; Repo = 'huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF'; File = 'unsloth/UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf'; ExtraFiles = @('unsloth/UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf'); SubDir = 'Huihui-Qwen4-35B-A3B-abliterated-UD-IQ2_XS'; Mmproj = 'unsloth/mmproj-BF16.gguf'; About = 'Компактная Huihui Qwen4 abliterated (Unsloth UD-IQ2_XS, 2 части + mmproj): для 16 ГБ VRAM' }
-    [pscustomobject]@{ Name = 'qwen3-8b';          Group = 'GGUF, 8 ГБ видеопамяти';   Vram = '8 ГБ';  SizeGb = 4.7;  Repo = 'unsloth/Qwen3-8B-GGUF';                          File = 'Qwen3-8B-Q4_K_M.gguf';                          About = 'Компактная модель на каждый день, хорошо знает русский' }
-    [pscustomobject]@{ Name = 'llama31-8b';        Group = 'GGUF, 8 ГБ видеопамяти';   Vram = '8 ГБ';  SizeGb = 4.6;  Repo = 'bartowski/Meta-Llama-3.1-8B-Instruct-GGUF';      File = 'Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf';        About = 'Лёгкий чат, лучше всего на английском' }
-    [pscustomobject]@{ Name = 'gemma3-12b';        Group = 'GGUF, 12 ГБ видеопамяти';  Vram = '12 ГБ'; SizeGb = 6.8;  Repo = 'unsloth/gemma-3-12b-it-GGUF';                    File = 'gemma-3-12b-it-Q4_K_M.gguf';                    About = 'Аккуратные тексты и пересказы от Google' }
-    [pscustomobject]@{ Name = 'qwen3-14b';         Group = 'GGUF, 12 ГБ видеопамяти';  Vram = '12 ГБ'; SizeGb = 8.4;  Repo = 'unsloth/Qwen3-14B-GGUF';                         File = 'Qwen3-14B-Q4_K_M.gguf';                         About = 'Заметно умнее 8B, хороший баланс качества и размера' }
-    [pscustomobject]@{ Name = 'qwen3-14b-abliterated'; Group = 'GGUF, 12 ГБ видеопамяти'; Vram = '12 ГБ'; SizeGb = 8.4; Repo = 'bartowski/huihui-ai_Qwen3-14B-abliterated-GGUF'; File = 'huihui-ai_Qwen3-14B-abliterated-Q4_K_M.gguf'; About = 'Qwen3 14B без фильтров отказа (GGUF)' }
-    [pscustomobject]@{ Name = 'mistral-small-24b'; Group = 'GGUF, 16 ГБ видеопамяти';  Vram = '16 ГБ'; SizeGb = 13.3; Repo = 'unsloth/Mistral-Small-24B-Instruct-2501-GGUF';   File = 'Mistral-Small-24B-Instruct-2501-Q4_K_M.gguf';   About = 'Крупная модель для текстов и диалогов' }
-    [pscustomobject]@{ Name = 'qwen3-30b-a3b';     Group = 'GGUF, 16 ГБ видеопамяти';  Vram = '16 ГБ'; SizeGb = 17.3; Repo = 'unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF';       File = 'Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf';       About = 'Быстрая MoE для тех, у кого нет RTX 50xx (часть может уйти в RAM)' }
-    [pscustomobject]@{ Name = 'qwen3-30b-a3b-q3';  Group = 'GGUF, 16 ГБ видеопамяти';  Vram = '16 ГБ'; SizeGb = 13.7; Repo = 'unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF';       File = 'Qwen3-30B-A3B-Instruct-2507-Q3_K_M.gguf';       About = 'Та же MoE, но сильнее сжата: легче помещается в 16 ГБ' }
-    [pscustomobject]@{ Name = 'qwen3-coder-30b';   Group = 'GGUF, 16-24 ГБ';           Vram = '16-24 ГБ'; SizeGb = 17.3; Repo = 'unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF';  File = 'Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf';      About = 'Быстрая MoE для программирования' }
-    [pscustomobject]@{ Name = 'qwen3-32b';         Group = 'GGUF, 24 ГБ видеопамяти';  Vram = '24 ГБ'; SizeGb = 18.4; Repo = 'unsloth/Qwen3-32B-GGUF';                         File = 'Qwen3-32B-Q4_K_M.gguf';                         About = 'Крупная плотная модель: качественные рассуждения и тексты' }
-    [pscustomobject]@{ Name = 'qwen25-coder-32b';  Group = 'GGUF, 24 ГБ видеопамяти';  Vram = '24 ГБ'; SizeGb = 18.5; Repo = 'bartowski/Qwen2.5-Coder-32B-Instruct-GGUF';      File = 'Qwen2.5-Coder-32B-Instruct-Q4_K_M.gguf';        About = 'Сильный программист, хорошо пишет код' }
+    [pscustomobject]@{ Name = 'qwen4';             Group = 'Basalt (NVIDIA RTX 50xx)'; Vram = '16 GB'; SizeGb = 32.0; Repo = 'jesdga/Qwen4-35B-A3B-Basalt';                    File = 'Qwen4-35B-A3B-NVFP4.basalt';                    About = 'Recommended primary model: fast MoE, understands photos and videos' }
+    [pscustomobject]@{ Name = 'qwen4-uncensored';  Group = 'Basalt (NVIDIA RTX 50xx)'; Vram = '16 GB'; SizeGb = 32.0; Repo = 'da-z/Qwen4-35B-A3B-Uncensored-NVFP4-Basalt';     File = 'Qwen4-35B-A3B-Uncensored-NVFP4.basalt';         About = 'The same Qwen4 without refusal filters' }
+    [pscustomobject]@{ Name = 'qwen4-abliterated'; Group = 'Basalt (NVIDIA RTX 50xx)'; Vram = '16 GB'; SizeGb = 32.0; Repo = 'SC117/Qwen4-35B-A3B-abliterated-Basalt';         File = 'Qwen4-35B-A3B-abliterated-NVFP4.basalt';        About = 'Qwen4 with refusals removed using abliteration' }
+    [pscustomobject]@{ Name = 'qwen4-gguf';         Group = 'Qwen4 in GGUF format (RTX 30/40, AMD/Intel via Vulkan, laptops with 32+ GB RAM)'; Vram = '24+ GB or RAM'; SizeGb = 32.8; Repo = 'omko-ai/Qwen4-35B-A3B-llama_cpp-GGUF'; File = 'Qwen4-35B-A3B-llama_cpp-Q4_K_M-35.2GB.gguf'; SubDir = 'Qwen4-35B-A3B-Q4_K_M'; Mmproj = 'mmproj-Qwen4-35B-A3B-llama_cpp-F16-0.9GB.gguf'; About = 'Qwen4 through llama-server, high quality (Q4_K_M), understands images' }
+    [pscustomobject]@{ Name = 'qwen4-gguf-compact'; Group = 'Qwen4 in GGUF format (RTX 30/40, AMD/Intel via Vulkan, laptops with 32+ GB RAM)'; Vram = '16 GB'; SizeGb = 22.8; Repo = 'omko-ai/Qwen4-35B-A3B-llama_cpp-GGUF'; File = 'Qwen4-35B-A3B-llama_cpp-IQ2_XS-24.5GB.gguf'; SubDir = 'Qwen4-35B-A3B-IQ2_XS'; Mmproj = 'mmproj-Qwen4-35B-A3B-llama_cpp-F16-0.9GB.gguf'; About = 'Compact Qwen4 (IQ2_XS) for 16 GB VRAM; understands images' }
+    [pscustomobject]@{ Name = 'qwen4-gguf-abliterated'; Group = 'Qwen4 in GGUF format (RTX 30/40, AMD/Intel via Vulkan, laptops with 32+ GB RAM)'; Vram = '24+ GB or RAM'; SizeGb = 29.8; Repo = 'huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF'; File = 'unsloth/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf'; ExtraFiles = @('unsloth/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf'); SubDir = 'Huihui-Qwen4-35B-A3B-abliterated-UD-IQ4_XS'; Mmproj = 'unsloth/mmproj-BF16.gguf'; About = 'Huihui Qwen4 abliteration (Unsloth UD-IQ4_XS, 2 parts + mmproj); understands images' }
+    [pscustomobject]@{ Name = 'qwen4-gguf-abliterated-compact'; Group = 'Qwen4 in GGUF format (RTX 30/40, AMD/Intel via Vulkan, laptops with 32+ GB RAM)'; Vram = '16 GB'; SizeGb = 22.8; Repo = 'huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF'; File = 'unsloth/UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf'; ExtraFiles = @('unsloth/UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf'); SubDir = 'Huihui-Qwen4-35B-A3B-abliterated-UD-IQ2_XS'; Mmproj = 'unsloth/mmproj-BF16.gguf'; About = 'Compact Huihui Qwen4 abliteration (Unsloth UD-IQ2_XS, 2 parts + mmproj) for 16 GB VRAM' }
+    [pscustomobject]@{ Name = 'qwen3-8b';          Group = 'GGUF, 8 GB VRAM';   Vram = '8 GB';  SizeGb = 4.7;  Repo = 'unsloth/Qwen3-8B-GGUF';                          File = 'Qwen3-8B-Q4_K_M.gguf';                          About = 'Compact everyday model; good Russian-language knowledge' }
+    [pscustomobject]@{ Name = 'llama31-8b';        Group = 'GGUF, 8 GB VRAM';   Vram = '8 GB';  SizeGb = 4.6;  Repo = 'bartowski/Meta-Llama-3.1-8B-Instruct-GGUF';      File = 'Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf';        About = 'Lightweight chat model; best in English' }
+    [pscustomobject]@{ Name = 'gemma3-12b';        Group = 'GGUF, 12 GB VRAM';  Vram = '12 GB'; SizeGb = 6.8;  Repo = 'unsloth/gemma-3-12b-it-GGUF';                    File = 'gemma-3-12b-it-Q4_K_M.gguf';                    About = 'Polished text generation and summaries from Google' }
+    [pscustomobject]@{ Name = 'qwen3-14b';         Group = 'GGUF, 12 GB VRAM';  Vram = '12 GB'; SizeGb = 8.4;  Repo = 'unsloth/Qwen3-14B-GGUF';                         File = 'Qwen3-14B-Q4_K_M.gguf';                         About = 'Noticeably more capable than 8B with a good quality-size balance' }
+    [pscustomobject]@{ Name = 'qwen3-14b-abliterated'; Group = 'GGUF, 12 GB VRAM'; Vram = '12 GB'; SizeGb = 8.4; Repo = 'bartowski/huihui-ai_Qwen3-14B-abliterated-GGUF'; File = 'huihui-ai_Qwen3-14B-abliterated-Q4_K_M.gguf'; About = 'Qwen3 14B with refusals removed (GGUF)' }
+    [pscustomobject]@{ Name = 'mistral-small-24b'; Group = 'GGUF, 16 GB VRAM';  Vram = '16 GB'; SizeGb = 13.3; Repo = 'unsloth/Mistral-Small-24B-Instruct-2501-GGUF';   File = 'Mistral-Small-24B-Instruct-2501-Q4_K_M.gguf';   About = 'Large model for text and dialogue' }
+    [pscustomobject]@{ Name = 'qwen3-30b-a3b';     Group = 'GGUF, 16 GB VRAM';  Vram = '16 GB'; SizeGb = 17.3; Repo = 'unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF';       File = 'Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf';       About = 'Fast MoE for systems without RTX 50xx (part may spill into RAM)' }
+    [pscustomobject]@{ Name = 'qwen3-30b-a3b-q3';  Group = 'GGUF, 16 GB VRAM';  Vram = '16 GB'; SizeGb = 13.7; Repo = 'unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF';       File = 'Qwen3-30B-A3B-Instruct-2507-Q3_K_M.gguf';       About = 'The same MoE with stronger compression for 16 GB systems' }
+    [pscustomobject]@{ Name = 'qwen3-coder-30b';   Group = 'GGUF, 16-24 GB';           Vram = '16-24 GB'; SizeGb = 17.3; Repo = 'unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF';  File = 'Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf';      About = 'Fast MoE for programming' }
+    [pscustomobject]@{ Name = 'qwen3-32b';         Group = 'GGUF, 24 GB VRAM';  Vram = '24 GB'; SizeGb = 18.4; Repo = 'unsloth/Qwen3-32B-GGUF';                         File = 'Qwen3-32B-Q4_K_M.gguf';                         About = 'Large dense model for strong reasoning and text' }
+    [pscustomobject]@{ Name = 'qwen25-coder-32b';  Group = 'GGUF, 24 GB VRAM';  Vram = '24 GB'; SizeGb = 18.5; Repo = 'bartowski/Qwen2.5-Coder-32B-Instruct-GGUF';      File = 'Qwen2.5-Coder-32B-Instruct-Q4_K_M.gguf';        About = 'Strong coding model for software development' }
 )
 
 function Show-Catalog {
@@ -88,7 +88,7 @@ function Show-Catalog {
     }
     Write-Host ""
     Write-Host "Пример: powershell -ExecutionPolicy Bypass -File .\scripts\download-model.ps1 -Model qwen4"
-    Write-Host "Модели Basalt работают только на NVIDIA RTX 50xx. Модели GGUF работают и на других видеокартах."
+    Write-Host "Basalt models work only on NVIDIA RTX 50xx. GGUF models work on other GPUs too."
     Write-Host ""
 }
 
@@ -107,7 +107,7 @@ if ($Model) {
     if (-not $SubDir -and $pick.PSObject.Properties['SubDir'] -and $pick.SubDir) { $SubDir = $pick.SubDir }
     $MmprojFile = if ($pick.PSObject.Properties['Mmproj']) { [string]$pick.Mmproj } else { '' }
     $ExtraFiles = if ($pick.PSObject.Properties['ExtraFiles'] -and $pick.ExtraFiles) { @($pick.ExtraFiles) } else { @() }
-    Write-Host ("Выбрана модель: {0} - {1}" -f $pick.Name, $pick.About) -ForegroundColor Cyan
+    Write-Host ("Selected model: {0} - {1}" -f $pick.Name, $pick.About) -ForegroundColor Cyan
 }
 
 if (-not $Url) {
@@ -171,7 +171,7 @@ if ((Test-Path $destFile) -and -not (Test-Path "$destFile.aria2") -and ((Get-Ite
     Write-Host ("Готово: {0:N2} ГБ" -f ((Get-Item $destFile).Length / 1GB)) -ForegroundColor Green
 }
 
-# Многочастные GGUF: скачиваем остальные части в ту же подпапку
+# Split GGUF models: download the remaining parts into the same subfolder
 foreach ($extra in $ExtraFiles) {
     $encExtra = ($extra -split '/' | ForEach-Object { [uri]::EscapeDataString($_) }) -join '/'
     $extraUrl = "https://huggingface.co/$($pick.Repo)/resolve/$Revision/$encExtra"
@@ -181,23 +181,23 @@ foreach ($extra in $ExtraFiles) {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-# Модель со зрением: скачиваем mmproj в ту же подпапку (sync-models.ps1 сам подключит его через --mmproj)
+# Vision models: download mmproj into the same subfolder (sync-models.ps1 attaches it with --mmproj)
 if ($MmprojFile) {
     $encMm = ($MmprojFile -split '/' | ForEach-Object { [uri]::EscapeDataString($_) }) -join '/'
     $mmUrl = "https://huggingface.co/$($pick.Repo)/resolve/$Revision/$encMm"
     Write-Host ""
-    Write-Host "Файл зрения (mmproj): $MmprojFile" -ForegroundColor Cyan
+    Write-Host "Vision file (mmproj): $MmprojFile" -ForegroundColor Cyan
     & $PSCommandPath -Url $mmUrl -SubDir $SubDir -Root $Root -Type gguf
     if ($LASTEXITCODE -ne 0) {
-        Write-Host "Не удалось скачать mmproj. Модель будет работать, но без понимания картинок. Запустите эту же команду ещё раз." -ForegroundColor Yellow
+        Write-Host "Could not download mmproj. The model will work without image understanding. Run the same command again." -ForegroundColor Yellow
     }
 }
 
 $sync = Join-Path $Root 'Router\sync-models.ps1'
 if (Test-Path $sync) {
-    Write-Host "Обновляю список моделей..." -ForegroundColor Cyan
+    Write-Host "Refreshing the model list..." -ForegroundColor Cyan
     & powershell -NoProfile -ExecutionPolicy Bypass -File $sync
 } else {
-    Write-Host "Не найден $sync - запустите Refresh-Models.bat после установки." -ForegroundColor Yellow
+    Write-Host "$sync was not found. Run Refresh-Models.bat after installation." -ForegroundColor Yellow
 }
-Write-Host "Если llama-swap уже запущен, новая модель появится в списке моделей llama-swap (http://localhost:8085/ui/) и в Goose."
+Write-Host "If llama-swap is already running, the new model will appear in llama-swap (http://localhost:8085/ui/) and in Goose."

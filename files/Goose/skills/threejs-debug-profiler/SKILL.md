@@ -1,6 +1,6 @@
 ---
 name: threejs-debug-profiler
-description: "Отладка и профилирование браузерных игр на Three.js: пустой canvas, чёрный экран, ошибки рендера, загрузка моделей и звука, анимации, а также замер производительности (вызовы отрисовки, текстуры, память, шейдеры, размер сборки)."
+description: "Debug and profile Three.js browser games: empty canvases, black screens, rendering errors, asset loading, animation, draw calls, textures, memory, shaders, and build size."
 ---
 
 # Three.js Debug Profiler
